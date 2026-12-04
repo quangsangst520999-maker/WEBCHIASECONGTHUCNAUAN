@@ -1,0 +1,263 @@
+@using Microsoft.AspNetCore.Http
+@{
+    var tenDangNhap = Context.Session.GetString("TenDangNhap");
+    var hoTen = Context.Session.GetString("HoTen") ?? tenDangNhap;
+    var vaiTro = Context.Session.GetString("VaiTro");
+    var initial = !string.IsNullOrWhiteSpace(hoTen) ? hoTen.Trim().Substring(0, 1).ToUpper() : "U";
+}
+<!DOCTYPE html>
+<html lang="vi" dir="ltr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Hoc Nau - Cộng Đồng Chia Sẻ Công Thức Nấu Ăn</title>
+    <link rel="shortcut icon" type="image/png" href="~/LayoutWebNauAn/html-theme-kocina.vercel.app/img/favicon.png">
+    <link href="https://fonts.googleapis.com/css?family=Montserrat:400,500,600,700&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Leckerli+One&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/LayoutWebNauAn/html-theme-kocina.vercel.app/css/main.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.4.1/dist/css/bootstrap.min.css" integrity="sha384-Vkoo8x4CGsO3+Hhxv8T/Q5PaXtkKtu6ug5TOeNV6gBiFeWPGFN9MuhOf23Q9Ifjh" crossorigin="anonymous">
+    <link rel="stylesheet" href="~/css/home-custom.css" asp-append-version="true" />
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
+    <script src="~/LayoutWebNauAn/html-theme-kocina.vercel.app/js/uikit.js"></script>
+</head>
+
+<body class="home-body">
+
+    <nav class="uk-navbar-container home-navbar">
+        <div class="uk-container">
+            <div class="uk-position-z-index" data-uk-navbar>
+                <div class="uk-navbar-left">
+                    <a class="uk-navbar-item uk-logo" href="@Url.Action("Index", "Home")">
+                        <span class="logo-icon-badge">🍳</span>
+                        <span>Hoc Nau</span>
+                    </a>
+                    <ul class="uk-navbar-nav uk-visible@m uk-margin-medium-left">
+                        <li class="uk-active"><a class="home-nav-link" asp-controller="Home" asp-action="Index">Trang Chủ</a></li>
+                        <li><a class="home-nav-link" href="#recipes-section">Công Thức</a></li>
+                        @if (vaiTro == "Admin")
+                        {
+                            <li><a class="home-nav-link" href="@Url.Action("Index", "Admin")">Quản Trị</a></li>
+                        }
+                    </ul>
+                </div>
+                <div class="uk-navbar-right">
+                    <ul class="uk-navbar-nav uk-visible@m uk-flex uk-flex-middle" style="gap: 12px;">
+                        @if (!string.IsNullOrEmpty(tenDangNhap))
+                        {
+                            <li>
+                                <span class="user-pill">
+                                    <span class="user-pill-avatar">@initial</span>
+                                    <span>@hoTen</span>
+                                </span>
+                            </li>
+                            <li>
+                                <a href="@Url.Action("Logout", "Access")" class="home-nav-link text-danger">Đăng Xuất</a>
+                            </li>
+                        }
+                        else
+                        {
+                            <li><a class="home-nav-link" href="@Url.Action("Login", "Access")">Đăng Nhập</a></li>
+                            <li>
+                                <a class="btn-coral-pill" href="@Url.Action("Register", "Access")">Đăng Ký</a>
+                            </li>
+                        }
+                    </ul>
+                    <a class="uk-navbar-toggle uk-hidden@m" href="#offcanvas" data-uk-toggle>
+                        <span data-uk-navbar-toggle-icon></span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="uk-container hero-wrapper">
+        <div class="hero-banner-box"
+             style="background-image: url('https://hocnauan.edu.vn/wp-content/uploads/2020/08/Banner-HNAEdu-2.jpg');">
+            <div class="hero-gradient-overlay"></div>
+            <div class="hero-content-grid">
+                <div class="hero-text-col">
+                    <span class="hero-badge">🔥 Cộng đồng yêu bếp Việt</span>
+                    <h1 class="hero-title">Khám phá hương vị mới trong căn bếp của bạn</h1>
+                    <p class="hero-subtitle">
+                        Hàng loạt công thức nấu ăn chuẩn vị, hướng dẫn từng bước dễ hiểu từ cộng đồng đầu bếp tại gia. Chọn món yêu thích và vào bếp ngay hôm nay!
+                    </p>
+                    <div class="hero-actions">
+                        <a class="hero-cta-btn" href="#recipes-section">
+                            Khám phá công thức <span data-uk-icon="arrow-right"></span>
+                        </a>
+                        @if (string.IsNullOrEmpty(tenDangNhap))
+                        {
+                            <a class="hero-ghost-btn" href="@Url.Action("Register", "Access")">
+                                Tham gia miễn phí
+                            </a>
+                        }
+                    </div>
+                </div>
+
+                <div class="hero-highlight-card uk-visible@m">
+                    <div class="uk-text-small font-weight-bold uk-margin-small-bottom" style="letter-spacing: 0.04em; text-transform: uppercase; color: #FFD5CE;">
+                        Điểm nổi bật
+                    </div>
+                    <div class="hero-highlight-item">
+                        <span class="hero-highlight-icon">📖</span>
+                        <span>Hướng dẫn chi tiết từng bước</span>
+                    </div>
+                    <div class="hero-highlight-item">
+                        <span class="hero-highlight-icon">🥗</span>
+                        <span>Nguyên liệu dễ tìm, chuẩn khẩu phần</span>
+                    </div>
+                    <div class="hero-highlight-item">
+                        <span class="hero-highlight-icon">💬</span>
+                        <span>Bình luận &amp; chia sẻ mẹo nấu ăn</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="recipes-section" class="uk-section uk-section-small uk-margin-top">
+        <div class="uk-container">
+            <div data-uk-grid class="uk-grid-medium">
+                <div class="uk-width-1-4@m sticky-container">
+                    <div class="sidebar-sticky-box" data-uk-sticky="offset: 96; bottom: true; media: @@m;">
+                        <h3 class="sidebar-heading">Danh Mục Món Ăn</h3>
+                        <p class="sidebar-subheading">Chọn loại món để lọc nhanh</p>
+                        @await Component.InvokeAsync("LoaiMonAn")
+
+                        <div class="sidebar-tip-box uk-visible@m">
+                            <div class="font-weight-bold uk-text-small" style="color: #EB4A36;">💡 Mẹo nhỏ vào bếp</div>
+                            <p class="uk-text-xsmall uk-text-muted uk-margin-small-top uk-margin-remove-bottom">
+                                Chọn từng công thức để xem nguyên liệu định lượng sẵn và đọc bình luận từ mọi người nhé!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="uk-width-expand@m">
+                    <div class="recipes-toolbar">
+                        <div>
+                            <h2 class="recipes-section-title">
+                                @if (!string.IsNullOrWhiteSpace(ViewBag.SearchText as string))
+                                {
+                                    <span>Kết quả cho "@ViewBag.SearchText"</span>
+                                }
+                                else
+                                {
+                                    <span>Công Thức Nổi Bật</span>
+                                }
+                            </h2>
+                            <p class="recipes-section-subtitle">Những món ngon được tuyển chọn dành riêng cho bữa cơm gia đình</p>
+                        </div>
+
+                        <form class="search-bar-wrap" method="get" action="@Url.Action("searchFood", "Home")">
+                            <div class="search-input-box">
+                                <span class="uk-search-icon" data-uk-icon="icon: search; ratio: 0.95"></span>
+                                <input name="searchText" value="@ViewBag.SearchText" class="search-input-field" type="search" placeholder="Tìm món ăn, nguyên liệu...">
+                            </div>
+                            <button type="submit" class="search-submit-btn">Tìm kiếm</button>
+                        </form>
+                    </div>
+
+                    <div class="uk-child-width-1-1 uk-child-width-1-2@s uk-child-width-1-3@l uk-grid-medium uk-grid-match" data-uk-grid>
+                        @RenderBody()
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (string.IsNullOrEmpty(tenDangNhap))
+    {
+        <div class="uk-container uk-margin-medium-top">
+            <div class="community-cta-card uk-text-center">
+                <div class="uk-width-2-3@m uk-margin-auto">
+                    <h2 class="uk-h2 text-white font-weight-bold uk-margin-small-bottom">Chia sẻ niềm đam mê nấu nướng cùng mọi người</h2>
+                    <p class="uk-margin-remove-top" style="color: rgba(255,255,255,0.9);">
+                        Đăng ký tài khoản miễn phí để bình luận, trao đổi bí quyết chế biến và lưu giữ trải nghiệm món ngon mỗi ngày.
+                    </p>
+                    <div class="uk-margin-medium-top uk-flex uk-flex-center uk-flex-wrap" style="gap: 12px;">
+                        <a href="@Url.Action("Register", "Access")" class="uk-button uk-button-large uk-border-pill font-weight-bold" style="background:#fff; color:#EB4A36;">
+                            Đăng Ký Ngay
+                        </a>
+                        <a href="@Url.Action("Login", "Access")" class="hero-ghost-btn">
+                            Đã có tài khoản? Đăng nhập
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <footer class="home-footer">
+        <div class="uk-container uk-text-secondary">
+            <div class="uk-grid-medium uk-child-width-1-2@s uk-child-width-1-4@m" data-uk-grid>
+                <div>
+                    <a href="@Url.Action("Index", "Home")" class="uk-logo" style="font-family: 'Leckerli One', cursive; color: #EB4A36; font-size: 1.6rem;">Hoc Nau</a>
+                    <p class="uk-text-small uk-text-muted uk-margin-small-top">
+                        Nền tảng chia sẻ công thức nấu ăn và bí quyết vào bếp mỗi ngày dành cho mọi gia đình.
+                    </p>
+                </div>
+                <div>
+                    <h5 class="font-weight-bold uk-text-small uk-text-uppercase uk-margin-small-bottom">Khám phá</h5>
+                    <ul class="uk-list uk-text-small">
+                        <li><a class="uk-link-text" href="@Url.Action("Index", "Home")">Trang chủ</a></li>
+                        <li><a class="uk-link-text" href="#recipes-section">Tất cả công thức</a></li>
+                        <li><a class="uk-link-text" href="@Url.Action("Register", "Access")">Đăng ký thành viên</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h5 class="font-weight-bold uk-text-small uk-text-uppercase uk-margin-small-bottom">Thông tin</h5>
+                    <ul class="uk-list uk-text-small">
+                        <li><a class="uk-link-text" href="#">Thực tập chuyên môn Lập trình Web</a></li>
+                        <li><a class="uk-link-text" href="#">Trần Minh Tú (201210384 - CNTT4 - K61)</a></li>
+                        <li><a class="uk-link-text" href="#">Đại học Giao Thông Vận Tải</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h5 class="font-weight-bold uk-text-small uk-text-uppercase uk-margin-small-bottom">Liên hệ</h5>
+                    <ul class="uk-list uk-text-small">
+                        <li><span class="uk-text-muted">tuminhtran2408@gmail.com</span></li>
+                        <li><span class="uk-text-muted">0338300278</span></li>
+                        <li><span class="uk-text-muted">Số 3 Cầu Giấy, Đống Đa, Hà Nội</span></li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="uk-margin-medium-top uk-margin-small-bottom">
+            <div class="uk-flex uk-flex-between uk-flex-middle uk-flex-wrap uk-text-small uk-text-muted" style="gap: 12px;">
+                <div>© @DateTime.Now.Year Hoc Nau. Thực hiện bởi Trần Minh Tú - 201210384.</div>
+                <div class="uk-flex" style="gap: 8px;">
+                    <a href="https://www.facebook.com/" data-uk-icon="icon: facebook; ratio: 0.8" class="uk-icon-button" target="_blank"></a>
+                    <a href="https://www.instagram.com/" data-uk-icon="icon: instagram; ratio: 0.8" class="uk-icon-button" target="_blank"></a>
+                    <a href="mailto:tuminhtran2408@gmail.com" data-uk-icon="icon: mail; ratio: 0.8" class="uk-icon-button"></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <div id="offcanvas" data-uk-offcanvas="flip: true; overlay: true">
+        <div class="uk-offcanvas-bar">
+            <a class="uk-logo" href="@Url.Action("Index", "Home")" style="font-family: 'Leckerli One', cursive; color: #EB4A36;">Hoc Nau</a>
+            <button class="uk-offcanvas-close" type="button" data-uk-close="ratio: 1.2"></button>
+            <ul class="uk-nav uk-nav-primary uk-nav-offcanvas uk-margin-medium-top uk-text-center">
+                <li class="uk-active"><a href="@Url.Action("Index", "Home")">Trang Chủ</a></li>
+                <li><a href="#recipes-section">Công Thức</a></li>
+                @if (!string.IsNullOrEmpty(tenDangNhap))
+                {
+                    <li><a href="#">Xin chào, @hoTen</a></li>
+                    @if (vaiTro == "Admin")
+                    {
+                        <li><a href="@Url.Action("Index", "Admin")">Quản Trị</a></li>
+                    }
+                    <li><a href="@Url.Action("Logout", "Access")">Đăng Xuất</a></li>
+                }
+                else
+                {
+                    <li><a href="@Url.Action("Login", "Access")">Đăng Nhập</a></li>
+                    <li><a href="@Url.Action("Register", "Access")">Đăng Ký</a></li>
+                }
+            </ul>
+        </div>
+    </div>
+
+</body>
+</html>

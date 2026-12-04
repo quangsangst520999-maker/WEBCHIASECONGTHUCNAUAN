@@ -1,0 +1,135 @@
+@model WebNauAn.Models.Congthuc
+@using Microsoft.AspNetCore.Http
+@{
+    ViewData["Title"] = Model.TenCongThuc;
+    Layout = "~/Views/Shared/_LayoutChiTietCongThuc.cshtml";
+    var binhLuans = ViewBag.BinhLuans as List<WebNauAn.Models.BinhLuan> ?? new List<WebNauAn.Models.BinhLuan>();
+    var tenDangNhap = Context.Session.GetString("TenDangNhap");
+    var vaiTro = Context.Session.GetString("VaiTro");
+}
+
+<div class="uk-width-1-2@s">
+    <div>
+        <img class="uk-border-rounded-large" src="@Url.Content("~/Images_NAUAN/" + Model.AnhChiTiet)"
+             alt="@Model.TenCongThuc">
+    </div>
+</div>
+<div class="uk-width-expand@s uk-flex uk-flex-middle">
+    <div>
+        <h1>@Model.TenCongThuc</h1>
+        <p>
+            @Model.MoTa
+        </p>
+        <div class="uk-margin-medium-top uk-child-width-expand uk-text-center uk-grid-divider" data-uk-grid>
+            <div>
+                <span data-uk-icon="icon: clock; ratio: 1.4"></span>
+                <h5 class="uk-text-500 uk-margin-small-top uk-margin-remove-bottom">Thời Gian Chuẩn Bị</h5>
+                <span class="uk-text-small">@Model.ThoiGianChuanBi phút</span>
+            </div>
+            <div>
+                <span data-uk-icon="icon: future; ratio: 1.4"></span>
+                <h5 class="uk-text-500 uk-margin-small-top uk-margin-remove-bottom">Tổng Thời Gian Nấu</h5>
+                <span class="uk-text-small">@Model.TongThoiGianNau phút</span>
+            </div>
+            <div>
+                <span data-uk-icon="icon: users; ratio: 1.4"></span>
+                <h5 class="uk-text-500 uk-margin-small-top uk-margin-remove-bottom">Số Người Phục Vụ</h5>
+                <span class="uk-text-small">@Model.PhucVu người</span>
+            </div>
+        </div>
+        <hr>
+        <div data-uk-grid>
+            <div class="uk-width-auto@s uk-text-small">
+                <p class="uk-margin-small-top uk-margin-remove-bottom">Tác giả: <a href="#">@Model.TacGia</a></p>
+                <span class="uk-text-muted">@binhLuans.Count bình luận</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Comments {
+    <div id="binh-luan" class="uk-margin-large-top comment-section">
+        <h3 class="uk-margin-remove-top uk-margin-medium-bottom">
+            Bình luận công thức (@binhLuans.Count)
+        </h3>
+
+        @if (TempData["CommentError"] != null)
+        {
+            <div class="uk-alert-danger" data-uk-alert>
+                <p>@TempData["CommentError"]</p>
+            </div>
+        }
+        @if (TempData["CommentSuccess"] != null)
+        {
+            <div class="uk-alert-success" data-uk-alert>
+                <p>@TempData["CommentSuccess"]</p>
+            </div>
+        }
+
+        @if (!string.IsNullOrEmpty(tenDangNhap))
+        {
+            <form asp-controller="Home" asp-action="ThemBinhLuan" method="post" class="uk-margin-medium-bottom">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="maCongThuc" value="@Model.MaCongThuc" />
+                <div class="uk-margin-small">
+                    <textarea name="noiDung" class="uk-textarea uk-border-rounded" rows="3" placeholder="Chia sẻ cảm nhận hoặc mẹo nấu món này..." required maxlength="1000"></textarea>
+                </div>
+                <div class="uk-text-right">
+                    <button type="submit" class="uk-button uk-button-primary uk-border-pill">Gửi bình luận</button>
+                </div>
+            </form>
+        }
+        else
+        {
+            <div class="uk-card uk-card-default uk-card-body uk-border-rounded uk-margin-medium-bottom uk-text-center">
+                <p class="uk-margin-small-bottom">Vui lòng đăng nhập để tham gia bình luận công thức này.</p>
+                <a href="@Url.Action("Login", "Access", new { returnUrl = Url.Action("ChiTietCongThuc", "Home", new { macongthuc = Model.MaCongThuc }) })"
+                   class="uk-button uk-button-primary uk-button-small uk-border-pill">Đăng nhập</a>
+                <a href="@Url.Action("Register", "Access", new { returnUrl = Url.Action("ChiTietCongThuc", "Home", new { macongthuc = Model.MaCongThuc }) })"
+                   class="uk-button uk-button-default uk-button-small uk-border-pill uk-margin-small-left">Đăng ký</a>
+            </div>
+        }
+
+        @if (!binhLuans.Any())
+        {
+            <p class="uk-text-muted uk-text-center">Chưa có bình luận nào. Hãy là người đầu tiên bình luận!</p>
+        }
+        else
+        {
+            foreach (var bl in binhLuans)
+            {
+                var displayName = !string.IsNullOrWhiteSpace(bl.TenDangNhapNavigation?.HoTen)
+                    ? bl.TenDangNhapNavigation.HoTen
+                    : bl.TenDangNhap;
+                var initial = !string.IsNullOrWhiteSpace(displayName)
+                    ? displayName.Trim().Substring(0, 1).ToUpper()
+                    : "U";
+
+                <div class="comment-item">
+                    <div class="uk-flex uk-flex-top" style="gap: 14px;">
+                        <div class="comment-avatar">@initial</div>
+                        <div class="uk-width-expand">
+                            <div class="uk-flex uk-flex-between uk-flex-middle">
+                                <div>
+                                    <strong>@displayName</strong>
+                                    <span class="uk-text-meta uk-margin-small-left">@bl.NgayBinhLuan.ToString("dd/MM/yyyy HH:mm")</span>
+                                </div>
+                                @if (!string.IsNullOrEmpty(tenDangNhap) && (bl.TenDangNhap == tenDangNhap || vaiTro == "Admin"))
+                                {
+                                    <form asp-controller="Home" asp-action="XoaBinhLuan" method="post" class="uk-display-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="maBinhLuan" value="@bl.MaBinhLuan" />
+                                        <input type="hidden" name="maCongThuc" value="@Model.MaCongThuc" />
+                                        <button type="submit" class="uk-button uk-button-link uk-text-danger uk-text-small"
+                                                onclick="return confirm('Bạn có chắc muốn xóa bình luận này?');">Xóa</button>
+                                    </form>
+                                }
+                            </div>
+                            <p class="uk-margin-small-top uk-margin-remove-bottom">@bl.NoiDung</p>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+}

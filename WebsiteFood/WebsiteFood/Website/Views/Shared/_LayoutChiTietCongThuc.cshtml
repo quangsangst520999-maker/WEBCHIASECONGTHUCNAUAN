@@ -1,0 +1,157 @@
+@using Microsoft.AspNetCore.Http
+@{
+    var tenDangNhap = Context.Session.GetString("TenDangNhap");
+    var hoTen = Context.Session.GetString("HoTen") ?? tenDangNhap;
+    var vaiTro = Context.Session.GetString("VaiTro");
+}
+<!DOCTYPE html>
+<html lang="vi" dir="ltr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Chia Sẻ Nấu Ăn</title>
+    <link rel="shortcut icon" type="image/png" href="~/LayoutWebNauAn/html-theme-kocina.vercel.app/img/favicon.png">
+    <link href="https://fonts.googleapis.com/css?family=Montserrat:400,500,600,700&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Leckerli+One&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/LayoutWebNauAn/html-theme-kocina.vercel.app/css/main.css" />
+    <link rel="stylesheet" href="~/css/home-custom.css" asp-append-version="true" />
+    <script src="~/LayoutWebNauAn/html-theme-kocina.vercel.app/js/uikit.js"></script>
+</head>
+
+<body>
+
+    <nav class="uk-navbar-container uk-letter-spacing-small">
+        <div class="uk-container">
+            <div class="uk-position-z-index" data-uk-navbar>
+                <div class="uk-navbar-left">
+                    <a class="uk-navbar-item uk-logo" href="@Url.Action("Index", "Home")">Hoc Nau</a>
+                    <ul class="uk-navbar-nav uk-visible@m uk-margin-large-left">
+                        <li><a asp-controller="Home" asp-action="Index">Trang Chủ</a></li>
+                    </ul>
+                </div>
+                <div class="uk-navbar-right">
+                    <ul class="uk-navbar-nav uk-visible@m uk-flex uk-flex-middle" style="gap: 10px;">
+                        @if (!string.IsNullOrEmpty(tenDangNhap))
+                        {
+                            <li>
+                                <span class="user-pill">
+                                    <span data-uk-icon="icon: user; ratio: 0.85"></span>
+                                    Xin chào, @hoTen
+                                </span>
+                            </li>
+                            @if (vaiTro == "Admin")
+                            {
+                                <li><a href="@Url.Action("Index", "Admin")">Quản trị</a></li>
+                            }
+                            <li><a href="@Url.Action("Logout", "Access")">Đăng Xuất</a></li>
+                        }
+                        else
+                        {
+                            <li><a href="@Url.Action("Login", "Access", new { returnUrl = Context.Request.Path + Context.Request.QueryString })">Đăng Nhập</a></li>
+                            <li>
+                                <a class="uk-button uk-button-primary uk-button-small uk-border-pill"
+                                   style="min-height: 36px; line-height: 36px; padding: 0 18px; color: #fff;"
+                                   href="@Url.Action("Register", "Access", new { returnUrl = Context.Request.Path + Context.Request.QueryString })">Đăng Ký</a>
+                            </li>
+                        }
+                    </ul>
+                    <a class="uk-navbar-toggle uk-hidden@m" href="#offcanvas" data-uk-toggle>
+                        <span data-uk-navbar-toggle-icon></span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="uk-container uk-margin-top">
+        <div data-uk-grid>
+            @RenderBody()
+        </div>
+    </div>
+
+    <div class="uk-section uk-section-default">
+        <div class="uk-container uk-container-small">
+            <div class="uk-grid-large" data-uk-grid>
+                @await Component.InvokeAsync("CacBuocNau", new { macongthuc = @ViewBag.macongthuc })
+                @await Component.InvokeAsync("NguyenLieu", new { macongthuc = @ViewBag.macongthuc })
+            </div>
+
+            @await RenderSectionAsync("Comments", required: false)
+        </div>
+    </div>
+
+    <footer class="uk-section uk-section-default">
+        <div class="uk-container uk-text-secondary uk-text-500">
+            <div class="uk-child-width-1-2@s" data-uk-grid>
+                <div>
+                    <a href="@Url.Action("Index", "Home")" class="uk-logo">Hoc Nau</a>
+                </div>
+                <div class="uk-flex uk-flex-middle uk-flex-right@s">
+                    <div data-uk-grid class="uk-child-width-auto uk-grid-small">
+                        <div>
+                            <a href="https://www.facebook.com/" data-uk-icon="icon: facebook; ratio: 0.8" class="uk-icon-button facebook" target="_blank"></a>
+                        </div>
+                        <div>
+                            <a href="https://www.instagram.com/" data-uk-icon="icon: instagram; ratio: 0.8" class="uk-icon-button instagram" target="_blank"></a>
+                        </div>
+                        <div>
+                            <a href="mailto:info@blacompany.com" data-uk-icon="icon: twitter; ratio: 0.8" class="uk-icon-button twitter" target="_blank"></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="uk-child-width-1-2@s uk-child-width-1-4@m" data-uk-grid>
+                <div>
+                    <ul class="uk-list uk-text-small">
+                        <li><a class="uk-link-text" href="#">Thực tập chuyên môn Lập trình Web</a></li>
+                        <li><a class="uk-link-text" href="#">Trần Minh Tú(201210384 - CNTT4 - K61)</a></li>
+                        <li><a class="uk-link-text" href="#">Đại học Giao Thông Vận Tải</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <ul class="uk-list uk-text-small">
+                        <li><a class="uk-link-text" href="#">Việc làm</a></li>
+                        <li><a class="uk-link-text" href="#">Góp ý</a></li>
+                        <li><a class="uk-link-text" href="@Url.Action("Register", "Access")">Đăng ký thành viên</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <ul class="uk-list uk-text-small">
+                        <li><a class="uk-link-text" href="#">Sáng kiến</a></li>
+                        <li><a class="uk-link-text" href="#">Phản hồi</a></li>
+                        <li><a class="uk-link-text" href="#">Cộng đồng</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <ul class="uk-list uk-text-small">
+                        <li><a class="uk-link-text" href="#">hocnau@gmail.com</a></li>
+                        <li><a class="uk-link-text" href="#">033873263</a></li>
+                        <li><a class="uk-link-text" href="#">Số 9 Cầu Giấy,Láng,Đống Đa,Hà Nội</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <div id="offcanvas" data-uk-offcanvas="flip: true; overlay: true">
+        <div class="uk-offcanvas-bar">
+            <a class="uk-logo" href="@Url.Action("Index", "Home")">Hoc Nau</a>
+            <button class="uk-offcanvas-close" type="button" data-uk-close="ratio: 1.2"></button>
+            <ul class="uk-nav uk-nav-primary uk-nav-offcanvas uk-margin-medium-top uk-text-center">
+                <li><a href="@Url.Action("Index", "Home")">Trang Chủ</a></li>
+                @if (!string.IsNullOrEmpty(tenDangNhap))
+                {
+                    <li><a href="#">Xin chào, @hoTen</a></li>
+                    <li><a href="@Url.Action("Logout", "Access")">Đăng Xuất</a></li>
+                }
+                else
+                {
+                    <li><a href="@Url.Action("Login", "Access")">Đăng Nhập</a></li>
+                    <li><a href="@Url.Action("Register", "Access")">Đăng Ký</a></li>
+                }
+            </ul>
+        </div>
+    </div>
+
+</body>
+</html>

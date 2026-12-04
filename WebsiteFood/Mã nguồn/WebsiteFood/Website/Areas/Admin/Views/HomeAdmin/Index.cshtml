@@ -1,0 +1,202 @@
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Dashboard Thống Kê";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+    var binhLuans = ViewBag.BinhLuanGanDay as List<WebNauAn.Models.BinhLuan> ?? new List<WebNauAn.Models.BinhLuan>();
+    var labelsJson = JsonSerializer.Serialize(ViewBag.TenLoaiLabels ?? new List<string>());
+    var dataJson = JsonSerializer.Serialize(ViewBag.SoLuongLoaiData ?? new List<int>());
+}
+
+<div class="page-header">
+    <h3 class="page-title">
+        <span class="page-title-icon bg-gradient-primary text-white me-2">
+            <i class="mdi mdi-home"></i>
+        </span> Dashboard Thống Kê
+    </h3>
+    <nav aria-label="breadcrumb">
+        <ul class="breadcrumb">
+            <li class="breadcrumb-item active" aria-current="page">
+                <span>Tổng quan hệ thống</span> <i class="mdi mdi-alert-circle-outline icon-sm text-primary align-middle"></i>
+            </li>
+        </ul>
+    </nav>
+</div>
+
+<div class="row">
+    <div class="col-md-3 stretch-card grid-margin">
+        <div class="card bg-gradient-danger card-img-holder text-white">
+            <div class="card-body">
+                <img src="~/LayoutAdmin/assets/images/dashboard/circle.svg" class="card-img-absolute" alt="circle-image" />
+                <h4 class="font-weight-normal mb-3">
+                    Tổng Công Thức <i class="mdi mdi-food mdi-24px float-right"></i>
+                </h4>
+                <h2 class="mb-3">@ViewBag.TongCongThuc</h2>
+                <h6 class="card-text">Món ăn đang chia sẻ</h6>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 stretch-card grid-margin">
+        <div class="card bg-gradient-info card-img-holder text-white">
+            <div class="card-body">
+                <img src="~/LayoutAdmin/assets/images/dashboard/circle.svg" class="card-img-absolute" alt="circle-image" />
+                <h4 class="font-weight-normal mb-3">
+                    Loại Món Ăn <i class="mdi mdi-format-list-bulleted mdi-24px float-right"></i>
+                </h4>
+                <h2 class="mb-3">@ViewBag.TongLoaiMonAn</h2>
+                <h6 class="card-text">Danh mục món ăn</h6>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 stretch-card grid-margin">
+        <div class="card bg-gradient-success card-img-holder text-white">
+            <div class="card-body">
+                <img src="~/LayoutAdmin/assets/images/dashboard/circle.svg" class="card-img-absolute" alt="circle-image" />
+                <h4 class="font-weight-normal mb-3">
+                    Bình Luận <i class="mdi mdi-comment-multiple-outline mdi-24px float-right"></i>
+                </h4>
+                <h2 class="mb-3">@ViewBag.TongBinhLuan</h2>
+                <h6 class="card-text">Tương tác người dùng</h6>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 stretch-card grid-margin">
+        <div class="card bg-gradient-primary card-img-holder text-white">
+            <div class="card-body">
+                <img src="~/LayoutAdmin/assets/images/dashboard/circle.svg" class="card-img-absolute" alt="circle-image" />
+                <h4 class="font-weight-normal mb-3">
+                    Tài Khoản &amp; Nguyên Liệu <i class="mdi mdi-account-multiple mdi-24px float-right"></i>
+                </h4>
+                <h2 class="mb-3">@ViewBag.TongTaiKhoan <small style="font-size:0.95rem;">user</small> / @ViewBag.TongNguyenLieu <small style="font-size:0.95rem;">NL</small></h2>
+                <h6 class="card-text">Thành viên &amp; nguyên liệu</h6>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+                <h4 class="card-title">Thống kê công thức theo loại món ăn</h4>
+                <canvas id="recipeCategoryChart" style="max-height: 290px;"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+                <h4 class="card-title">Top công thức nhiều bình luận nhất</h4>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Tên công thức</th>
+                                <th>Tác giả</th>
+                                <th class="text-end">Bình luận</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (ViewBag.TopCongThuc != null)
+                            {
+                                foreach (var item in ViewBag.TopCongThuc)
+                                {
+                                    <tr>
+                                        <td>@item.TenCongThuc</td>
+                                        <td>@item.TacGia</td>
+                                        <td class="text-end">
+                                            <span class="badge badge-gradient-success">@item.SoBinhLuan</span>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12 grid-margin">
+        <div class="card">
+            <div class="card-body">
+                <h4 class="card-title">Bình luận mới nhất</h4>
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Người dùng</th>
+                                <th>Công thức</th>
+                                <th>Nội dung</th>
+                                <th>Ngày bình luận</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (!binhLuans.Any())
+                            {
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted">Chưa có bình luận nào.</td>
+                                </tr>
+                            }
+                            else
+                            {
+                                foreach (var bl in binhLuans)
+                                {
+                                    <tr>
+                                        <td>@(string.IsNullOrWhiteSpace(bl.TenDangNhapNavigation?.HoTen) ? bl.TenDangNhap : bl.TenDangNhapNavigation.HoTen)</td>
+                                        <td>@(bl.MaCongThucNavigation?.TenCongThuc ?? $"#{bl.MaCongThuc}")</td>
+                                        <td>@bl.NoiDung</td>
+                                        <td>@bl.NgayBinhLuan.ToString("dd/MM/yyyy HH:mm")</td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/LayoutAdmin/assets/vendors/chart.js/Chart.min.js"></script>
+    <script>
+        (function () {
+            var ctx = document.getElementById('recipeCategoryChart');
+            if (!ctx || typeof Chart === 'undefined') return;
+            var labels = @Html.Raw(labelsJson);
+            var values = @Html.Raw(dataJson);
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Số công thức',
+                        data: values,
+                        backgroundColor: [
+                            'rgba(254, 112, 150, 0.85)',
+                            'rgba(54, 215, 232, 0.85)',
+                            'rgba(6, 185, 157, 0.85)',
+                            'rgba(154, 85, 255, 0.85)',
+                            'rgba(255, 191, 150, 0.85)',
+                            'rgba(235, 74, 54, 0.85)'
+                        ],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    legend: { display: false },
+                    scales: {
+                        yAxes: [{
+                            ticks: { beginAtZero: true, stepSize: 1 }
+                        }]
+                    }
+                }
+            });
+        })();
+    </script>
+}

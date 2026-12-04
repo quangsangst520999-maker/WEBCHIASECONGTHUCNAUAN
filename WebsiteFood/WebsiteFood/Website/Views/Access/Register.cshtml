@@ -1,0 +1,78 @@
+@{
+    Layout = null;
+}
+@model WebNauAn.Models.TaiKhoan
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Đăng ký - Chia Sẻ Nấu Ăn</title>
+    <link rel="stylesheet" href="~/LayoutAdmin/assets/vendors/mdi/css/materialdesignicons.min.css">
+    <link rel="stylesheet" href="~/LayoutAdmin/assets/vendors/css/vendor.bundle.base.css">
+    <link rel="stylesheet" href="~/LayoutAdmin/assets/css/style.css">
+    <link rel="shortcut icon" href="~/LayoutWebNauAn/html-theme-kocina.vercel.app/img/favicon.png" />
+    <style>
+        .auth-card { border-radius: 16px; box-shadow: 0 12px 32px rgba(0,0,0,0.08); }
+        .btn-cook-primary { background: linear-gradient(135deg, #eb4a36, #ff6b4a); border: none; color: #fff; border-radius: 10px; transition: transform .15s ease, box-shadow .15s ease; }
+        .btn-cook-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(235,74,54,0.35); color: #fff; }
+        .brand-title { font-weight: 700; color: #eb4a36; font-size: 1.6rem; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="container-scroller">
+        <div class="container-fluid page-body-wrapper full-page-wrapper">
+            <div class="content-wrapper d-flex align-items-center auth">
+                <div class="row flex-grow w-100">
+                    <div class="col-lg-4 col-md-6 mx-auto">
+                        <div class="auth-form-light text-left p-5 auth-card">
+                            <div class="mb-3 d-flex justify-content-between align-items-center">
+                                <a href="@Url.Action("Index", "Home")" class="brand-title">Hoc Nau</a>
+                                <a href="@Url.Action("Index", "Home")" class="text-muted small">← Trang chủ</a>
+                            </div>
+                            <h4 class="font-weight-bold mb-1">Tạo tài khoản mới</h4>
+                            <h6 class="font-weight-light text-muted mb-4">Tham gia cộng đồng yêu bếp ngay hôm nay</h6>
+
+                            @if (ViewBag.Error != null)
+                            {
+                                <div class="alert alert-danger py-2 px-3 small" role="alert">
+                                    @ViewBag.Error
+                                </div>
+                            }
+
+                            @using (Html.BeginForm("Register", "Access", FormMethod.Post))
+                            {
+                                <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+                                <div class="form-group">
+                                    <label class="small font-weight-bold text-muted">Tên đăng nhập *</label>
+                                    @Html.TextBoxFor(x => x.TenDangNhap, new { @class = "form-control form-control-lg", placeholder = "Ví dụ: minhtu123", required = "required" })
+                                </div>
+                                <div class="form-group">
+                                    <label class="small font-weight-bold text-muted">Họ và tên</label>
+                                    @Html.TextBoxFor(x => x.HoTen, new { @class = "form-control form-control-lg", placeholder = "Nhập họ và tên hiển thị" })
+                                </div>
+                                <div class="form-group">
+                                    <label class="small font-weight-bold text-muted">Mật khẩu *</label>
+                                    @Html.TextBoxFor(x => x.MatKhau, new { @class = "form-control form-control-lg", type = "password", placeholder = "Nhập mật khẩu", required = "required" })
+                                </div>
+                                <div class="form-group">
+                                    <label class="small font-weight-bold text-muted">Xác nhận mật khẩu *</label>
+                                    <input type="password" name="xacNhanMatKhau" class="form-control form-control-lg" placeholder="Nhập lại mật khẩu" required />
+                                </div>
+                                <div class="mt-4">
+                                    <button class="btn btn-block btn-lg font-weight-medium auth-form-btn btn-cook-primary" type="submit">ĐĂNG KÝ</button>
+                                </div>
+                                <div class="text-center mt-4 font-weight-light small">
+                                    Đã có tài khoản?
+                                    <a href="@Url.Action("Login", "Access", new { returnUrl = ViewBag.ReturnUrl })" class="font-weight-bold" style="color:#eb4a36;">Đăng nhập</a>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="~/LayoutAdmin/assets/vendors/js/vendor.bundle.base.js"></script>
+</body>
+</html>

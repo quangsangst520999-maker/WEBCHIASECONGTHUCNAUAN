@@ -1,0 +1,56 @@
+@{
+    ViewData["Title"] = "Tìm kiếm công thức";
+    Layout = "~/Views/Shared/_LayoutWebNauAn.cshtml";
+    var commentCounts = ViewBag.CommentCounts as Dictionary<int, int> ?? new Dictionary<int, int>();
+}
+@model IEnumerable<WebNauAn.Models.Congthuc>
+
+@if (!Model.Any())
+{
+    <div class="uk-width-1-1 uk-text-center uk-padding-large">
+        <h4 class="uk-margin-small-bottom">Không tìm thấy công thức nào phù hợp với "@ViewBag.SearchText"</h4>
+        <p class="uk-text-muted uk-margin-small-bottom">Thử tìm với từ khóa khác hoặc quay lại danh sách tất cả công thức.</p>
+        <a href="@Url.Action("Index", "Home")" class="btn-coral-pill uk-inline-block uk-margin-small-top">Xem tất cả công thức</a>
+    </div>
+}
+else
+{
+    @foreach (var item in Model)
+    {
+        var count = commentCounts.ContainsKey(item.MaCongThuc) ? commentCounts[item.MaCongThuc] : 0;
+        <div>
+            <div class="uk-card recipe-card uk-position-relative">
+                <div class="uk-card-media-top uk-inline uk-light recipe-card-media">
+                    <img src="@Url.Content("~/Images_NAUAN/" + item.Anh)" alt="@item.TenCongThuc">
+                    <div class="uk-position-cover recipe-card-overlay-soft"></div>
+                    @if (item.TongThoiGianNau != null)
+                    {
+                        <div class="uk-position-small uk-position-bottom-left">
+                            <span class="recipe-badge-light">⏱ @item.TongThoiGianNau phút</span>
+                        </div>
+                    }
+                    @if (item.PhucVu != null)
+                    {
+                        <div class="uk-position-small uk-position-top-right">
+                            <span class="recipe-badge-light">🍽 @item.PhucVu người</span>
+                        </div>
+                    }
+                </div>
+                <div class="recipe-card-body">
+                    <h3 class="recipe-card-title">@item.TenCongThuc</h3>
+                    <div class="recipe-card-meta">
+                        <span class="recipe-author">
+                            <span data-uk-icon="icon: user; ratio: 0.72"></span>
+                            <span>@(string.IsNullOrWhiteSpace(item.TacGia) ? "Đầu bếp" : item.TacGia)</span>
+                        </span>
+                        <span class="recipe-comment-chip">
+                            <span data-uk-icon="icon: comment; ratio: 0.7"></span>
+                            <span>@count</span>
+                        </span>
+                    </div>
+                </div>
+                <a href="@Url.Action("ChiTietCongThuc", "Home", new { macongthuc = item.MaCongThuc })" class="uk-position-cover" aria-label="@item.TenCongThuc"></a>
+            </div>
+        </div>
+    }
+}

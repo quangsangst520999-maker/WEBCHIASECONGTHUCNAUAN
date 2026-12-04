@@ -1,0 +1,54 @@
+@{
+    ViewData["Title"] = "Trang Chủ";
+    Layout = "~/Views/Shared/_LayoutWebNauAn.cshtml";
+    var commentCounts = ViewBag.CommentCounts as Dictionary<int, int> ?? new Dictionary<int, int>();
+}
+@using X.PagedList.Mvc.Core;
+@model X.PagedList.IPagedList<Congthuc>
+
+@foreach (var item in Model)
+{
+    var count = commentCounts.ContainsKey(item.MaCongThuc) ? commentCounts[item.MaCongThuc] : 0;
+    <div>
+        <div class="uk-card recipe-card uk-position-relative">
+            <div class="uk-card-media-top uk-inline uk-light recipe-card-media">
+                <img src="@Url.Content("~/Images_NAUAN/" + item.Anh)" alt="@item.TenCongThuc">
+                <div class="uk-position-cover recipe-card-overlay-soft"></div>
+                @if (item.TongThoiGianNau != null)
+                {
+                    <div class="uk-position-small uk-position-bottom-left">
+                        <span class="recipe-badge-light">⏱ @item.TongThoiGianNau phút</span>
+                    </div>
+                }
+                @if (item.PhucVu != null)
+                {
+                    <div class="uk-position-small uk-position-top-right">
+                        <span class="recipe-badge-light">🍽 @item.PhucVu người</span>
+                    </div>
+                }
+            </div>
+            <div class="recipe-card-body">
+                <h3 class="recipe-card-title">@item.TenCongThuc</h3>
+                <div class="recipe-card-meta">
+                    <span class="recipe-author">
+                        <span data-uk-icon="icon: user; ratio: 0.72"></span>
+                        <span>@(string.IsNullOrWhiteSpace(item.TacGia) ? "Đầu bếp" : item.TacGia)</span>
+                    </span>
+                    <span class="recipe-comment-chip">
+                        <span data-uk-icon="icon: comment; ratio: 0.7"></span>
+                        <span>@count</span>
+                    </span>
+                </div>
+            </div>
+            <a href="@Url.Action("ChiTietCongThuc", "Home", new { macongthuc = item.MaCongThuc })" class="uk-position-cover" aria-label="@item.TenCongThuc"></a>
+        </div>
+    </div>
+}
+
+<div class="pagination justify-content-center w-100">
+    @Html.PagedListPager(Model, page => Url.Action("Index", new { page = page }), new X.PagedList.Web.Common.PagedListRenderOptions()
+    {
+        LiElementClasses = new List<string> { "page-item" },
+        PageClasses = new List<string> { "page-link" }
+    })
+</div>

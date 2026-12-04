@@ -1,0 +1,45 @@
+@model IEnumerable<Loaimonan>
+@{
+    var activeId = Context.Request.Query["maloaimonan"].ToString();
+    var isHomeAll = string.IsNullOrEmpty(activeId) &&
+                    string.Equals(ViewContext.RouteData.Values["action"]?.ToString(), "Index", StringComparison.OrdinalIgnoreCase);
+
+    string GetIcon(string? name)
+    {
+        if (string.IsNullOrEmpty(name)) return "🍽️";
+        var lower = name.ToLower();
+        if (lower.Contains("sáng")) return "🥐";
+        if (lower.Contains("uống")) return "🥤";
+        if (lower.Contains("khai vị")) return "🥗";
+        if (lower.Contains("chính")) return "🍲";
+        if (lower.Contains("tráng miệng") || lower.Contains("bánh")) return "🍰";
+        if (lower.Contains("chay")) return "🥬";
+        return "🍳";
+    }
+}
+<ul class="category-nav-list">
+    <li>
+        <a asp-controller="Home" asp-action="Index"
+           class="category-nav-link @(isHomeAll ? "is-active" : "")">
+            <span class="uk-flex uk-flex-middle">
+                <span class="category-emoji">✨</span>
+                <span>Tất cả công thức</span>
+            </span>
+            <span data-uk-icon="icon: chevron-right; ratio: 0.75"></span>
+        </a>
+    </li>
+    @foreach (var item in Model)
+    {
+        var isCurrent = activeId == item.MaLoaiMonAn.ToString();
+        <li>
+            <a asp-controller="Home" asp-action="CongThucTheoLoaiMonAn" asp-route-maloaimonan="@item.MaLoaiMonAn"
+               class="category-nav-link @(isCurrent ? "is-active" : "")">
+                <span class="uk-flex uk-flex-middle">
+                    <span class="category-emoji">@GetIcon(item.TenLoaiMonAn)</span>
+                    <span>@item.TenLoaiMonAn</span>
+                </span>
+                <span data-uk-icon="icon: chevron-right; ratio: 0.75"></span>
+            </a>
+        </li>
+    }
+</ul>
